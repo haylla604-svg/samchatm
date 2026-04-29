@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <title>SamChat | Corrigido</title>
+    <title>SamChat | Com Nomes</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
     <style>
         :root {
@@ -14,16 +14,11 @@
             --bg-chat: #f0f2f5;
         }
 
-        /* Ajuste fundamental para mobile */
         * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', -apple-system, sans-serif; }
         
         html, body { 
-            height: 100%; 
-            width: 100%; 
-            overflow: hidden; 
-            background: var(--bg-chat);
-            /* Impede o scroll da página inteira no iOS */
-            position: fixed; 
+            height: 100%; width: 100%; overflow: hidden; 
+            background: var(--bg-chat); position: fixed; 
         }
 
         /* --- AUTH --- */
@@ -45,26 +40,18 @@
             color: white; border: none; border-radius: 12px; font-weight: bold; cursor: pointer;
         }
 
-        /* --- CHAT FULLSCREEN CORRIGIDO --- */
+        /* --- CHAT FULLSCREEN --- */
         .chat-container { 
-            display: none; /* Ativado via JS */
-            flex-direction: column; 
-            width: 100%;
-            height: 100%; /* Usa 100% do body fixo */
+            display: none; flex-direction: column; 
+            width: 100%; height: 100%; 
             background: var(--bg-chat);
         }
 
-        /* Header fixo no topo */
         .chat-header {
-            height: 60px;
-            padding: 0 15px; 
-            background: white; 
-            display: flex;
-            align-items: center; 
-            justify-content: space-between;
-            border-bottom: 1px solid #e2e8f0;
-            flex-shrink: 0;
-            padding-top: env(safe-area-inset-top); /* Respeita o notch do iPhone */
+            height: 60px; padding: 0 15px; background: white; 
+            display: flex; align-items: center; justify-content: space-between;
+            border-bottom: 1px solid #e2e8f0; flex-shrink: 0;
+            padding-top: env(safe-area-inset-top);
         }
         .avatar {
             width: 35px; height: 35px; background: var(--primary);
@@ -72,69 +59,62 @@
             justify-content: center; color: white; font-weight: bold; margin-right: 10px;
         }
 
-        /* Área de Mensagens - O segredo do scroll mobile */
         .chat-messages {
-            flex: 1; 
-            overflow-y: auto;
-            padding: 15px;
-            display: flex; 
-            flex-direction: column; 
-            gap: 10px;
-            /* Scroll suave no celular */
+            flex: 1; overflow-y: auto; padding: 15px;
+            display: flex; flex-direction: column; gap: 15px;
             -webkit-overflow-scrolling: touch;
         }
 
+        /* Estilo para agrupar Nome + Balão */
+        .message-wrapper {
+            display: flex;
+            flex-direction: column;
+            max-width: 80%;
+        }
+        .message-wrapper.sent { align-self: flex-end; align-items: flex-end; }
+        .message-wrapper.received { align-self: flex-start; align-items: flex-start; }
+
+        .user-name {
+            font-size: 0.75rem;
+            color: #64748b;
+            margin-bottom: 2px;
+            margin-left: 5px;
+            margin-right: 5px;
+            font-weight: 600;
+        }
+
         .message {
-            max-width: 80%; 
-            padding: 10px 14px; 
-            border-radius: 18px;
-            font-size: 0.95rem; 
-            line-height: 1.4; 
-            word-wrap: break-word;
+            padding: 10px 14px; border-radius: 18px;
+            font-size: 0.95rem; line-height: 1.4; word-wrap: break-word;
             box-shadow: 0 1px 2px rgba(0,0,0,0.1);
         }
 
-        .message.sent {
-            align-self: flex-end; background: var(--sent-msg); color: white;
+        .sent .message {
+            background: var(--sent-msg); color: white;
             border-bottom-right-radius: 4px;
         }
-        .message.received {
-            align-self: flex-start; background: var(--received-msg); color: #334155;
+        .received .message {
+            background: var(--received-msg); color: #334155;
             border-bottom-left-radius: 4px; border: 1px solid #e2e8f0;
         }
 
-        /* Barra de Input - Sempre visível */
         .chat-input-area {
-            background: white;
-            padding: 10px 15px;
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            border-top: 1px solid #e2e8f0;
-            /* Garante que fique acima de barras de navegação virtuais */
+            background: white; padding: 10px 15px; display: flex;
+            align-items: center; gap: 10px; border-top: 1px solid #e2e8f0;
             padding-bottom: calc(10px + env(safe-area-inset-bottom));
             flex-shrink: 0;
         }
         
         #message-input {
-            flex: 1; 
-            height: 40px;
-            padding: 0 15px; 
-            border: 1px solid #e2e8f0;
-            border-radius: 20px; 
-            outline: none; 
-            background: #f8fafc;
-            font-size: 16px; /* Evita zoom forçado */
+            flex: 1; height: 40px; padding: 0 15px; 
+            border: 1px solid #e2e8f0; border-radius: 20px; 
+            outline: none; background: #f8fafc; font-size: 16px;
         }
 
         .send-btn {
-            background: var(--primary); 
-            color: white; 
-            border: none;
-            width: 40px; height: 40px; 
-            border-radius: 50%; 
+            background: var(--primary); color: white; border: none;
+            width: 40px; height: 40px; border-radius: 50%; 
             display: flex; align-items: center; justify-content: center;
-            flex-shrink: 0;
         }
 
         @media (min-width: 768px) {
@@ -243,8 +223,14 @@
     async function sendMessage() {
         const text = msgInput.value.trim();
         if (text && auth.currentUser) {
+            const userEmail = auth.currentUser.email.split('@')[0]; // Pega o nome antes do @
             msgInput.value = "";
-            await addDoc(messagesCol, { text, senderId: auth.currentUser.uid, timestamp: serverTimestamp() });
+            await addDoc(messagesCol, { 
+                text, 
+                senderId: auth.currentUser.uid, 
+                userName: userEmail, // Salva o nome do usuário
+                timestamp: serverTimestamp() 
+            });
         }
     }
 
@@ -254,10 +240,24 @@
             chatBox.innerHTML = "";
             snap.forEach(doc => {
                 const data = doc.data();
-                const div = document.createElement('div');
-                div.className = `message ${data.senderId === uid ? 'sent' : 'received'}`;
-                div.textContent = data.text;
-                chatBox.appendChild(div);
+                
+                // Container da mensagem + nome
+                const wrapper = document.createElement('div');
+                wrapper.className = `message-wrapper ${data.senderId === uid ? 'sent' : 'received'}`;
+                
+                // Elemento do nome
+                const nameLabel = document.createElement('span');
+                nameLabel.className = 'user-name';
+                nameLabel.textContent = data.userName || "Usuário";
+                
+                // Elemento do balão
+                const msgDiv = document.createElement('div');
+                msgDiv.className = 'message';
+                msgDiv.textContent = data.text;
+                
+                wrapper.appendChild(nameLabel);
+                wrapper.appendChild(msgDiv);
+                chatBox.appendChild(wrapper);
             });
             chatBox.scrollTop = chatBox.scrollHeight;
         });
